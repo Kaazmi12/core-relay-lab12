@@ -36,8 +36,28 @@ static void task1() {
     std::cout << "Runner plan now has " << plans.runner.size() << " moves (unchanged by rejections)\n";
 }
 
+static void task23() {
+    std::cout << "\n================ TASKS 2-3 - Queues and one tick at a time ================\n";
+    Level level = trainingLevel();
+    Plans plans = trainingPlan();
+    Simulation sim;
+    sim.start(level, plans);
+    std::cout << "Tick 0 | " << sim.stateLine() << "\n";
+    for (int i = 0; i < 2; ++i) {
+        sim.stepTick();
+        printLines(sim.takeNewEvents());
+        for (int r = 0; r < RobotCount; ++r)
+            std::cout << "  queue front " << robotName(r) << ": " << sim.nextCommand(r) << "\n";
+    }
+    sim.reset();
+    std::cout << "After Reset: tick " << sim.tick << ", history " << sim.history.size()
+              << " lines, editable Runner plan still " << sim.plans.runner.size() << " commands\n"
+              << "Tick 0 | " << sim.stateLine() << "\n";
+}
+
 int main(int argc, char** argv) {
     std::string task = argc > 1 ? argv[1] : "all";
     if (task == "all" || task == "1") task1();
+    if (task == "all" || task == "2" || task == "3") task23();
     return 0;
 }

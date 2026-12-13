@@ -1,0 +1,21 @@
+
+================ TASKS 2-3 - Queues and one tick at a time ================
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at A2 | moves to B2 | gate opens
+Tick 1 | Scout at A4 | moves to B4 | switch freezes cart at E4
+Tick 1 | Runner at A3 | moves to B3
+Tick 1 | Cart at E4 | frozen
+Tick 1 | STATE E=B2 S=B4 R=B3 Cart=E4(frozen) gate=open core=not carried result=running
+  queue front Engineer: Wait
+  queue front Scout: (empty)
+  queue front Runner: C3
+Tick 2 | Engineer at B2 | Wait | stays
+Tick 2 | Scout at B4 | no orders | stays
+Tick 2 | Runner at B3 | moves to C3
+Tick 2 | Cart at E4 | frozen
+Tick 2 | STATE E=B2 S=B4 R=C3 Cart=E4(frozen) gate=open core=not carried result=running
+  queue front Engineer: Wait
+  queue front Scout: (empty)
+  queue front Runner: D3
+After Reset: tick 0, history 0 lines, editable Runner plan still 4 commands
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
