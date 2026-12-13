@@ -3,6 +3,7 @@
 
 #include "sim.hpp"
 
+#include <cstdlib>
 #include <iostream>
 #include <string>
 
@@ -143,10 +144,26 @@ static void task4() {
               << "Identical event sequence: " << (first == s.history ? "YES" : "NO") << "\n";
 }
 
+static void task5(unsigned seed) {
+    std::cout << "\n================ TASK 5 - Seeded iterative DFS maze ================\n";
+    std::mt19937 rng(seed);
+    MazeStats st;
+    auto grid = carveMaze(rng, st);
+    std::cout << "Seed " << seed << " first maze:\n";
+    for (const auto& row : grid) std::cout << "  " << row << "\n";
+    std::cout << "Visited rooms: " << st.visitedRooms << " (need 9)\n"
+              << "Carved passages: " << st.carvedPassages << " (need 8)\n"
+              << "Floor tiles reachable by BFS: " << st.reachableFloor << " (need 17)\n"
+              << ((st.visitedRooms == 9 && st.carvedPassages == 8 && st.reachableFloor == 17)
+                      ? "Maze checks PASS\n" : "Maze checks FAIL\n");
+}
+
 int main(int argc, char** argv) {
     std::string task = argc > 1 ? argv[1] : "all";
+    unsigned seed = argc > 2 ? static_cast<unsigned>(std::strtoul(argv[2], nullptr, 10)) : 2026u;
     if (task == "all" || task == "1") task1();
     if (task == "all" || task == "2" || task == "3") task23();
     if (task == "all" || task == "4") task4();
+    if (task == "all" || task == "5") task5(seed);
     return 0;
 }

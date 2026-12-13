@@ -346,4 +346,48 @@ std::string Simulation::stateLine() const {
     return out.str();
 }
 
+// ===================== Task 5: iterative DFS maze =====================
+
+std::vector<std::string> carveMaze(std::mt19937& rng, MazeStats& stats) {
+    const int N = 7;
+    std::vector<std::string> grid(N, std::string(N, '#'));
+    std::vector<std::vector<bool>> visited(N, std::vector<bool>(N, false));
+    std::vector<Cell> stack;
+    stats = MazeStats{};
+
+    grid[1][1] = '.';                         // 1. carve (1,1), mark, push
+    visited[1][1] = true;
+    stats.visitedRooms = 1;
+    stack.push_back({1, 1});
+
+    while (!stack.empty()) {
+        Cell cur = stack.back();              // 2. inspect the top room
+        std::vector<int> candidates;
+        for (int d = 0; d < 4; ++d) {
+            int r = cur.row + 2 * dRow[d], c = cur.col + 2 * dCol[d];
+            if (r < 1 || r > N - 2 || c < 1 || c > N - 2) continue;   // keep outer border
+            if (!visited[r][c]) candidates.push_back(d);
+        }
+        if (candidates.empty()) {             // 3b. dead end: pop
+            stack.pop_back();
+            continue;
+        }
+        std::uniform_int_distribution<int> pick(0, static_cast<int>(candidates.size()) - 1);
+        int d = candidates[pick(rng)];        // 3a. random unvisited neighbour room
+        grid[cur.row + dRow[d]][cur.col + dCol[d]] = '.';             // wall between
+        Cell next{cur.row + 2 * dRow[d], cur.col + 2 * dCol[d]};
+        grid[next.row][next.col] = '.';
+        visited[next.row][next.col] = true;
+        ++stats.visitedRooms;
+        ++stats.carvedPassages;
+        stack.push_back(next);
+    }
+
+    Level probe{};
+    probe.terrain = grid;
+    probe.gate = Cell{-1, -1};
+    stats.reachableFloor = static_cast<int>(bfsReachable(probe, Cell{1, 1}).size());
+    return grid;
+}
+
 } // namespace relay

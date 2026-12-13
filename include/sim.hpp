@@ -93,4 +93,12 @@ private:
     size_t reported_ = 0;
 };
 
+// ---------- Task 5: maze ----------
+struct MazeStats {
+    int visitedRooms = 0;
+    int carvedPassages = 0;
+    int reachableFloor = 0;
+};
+std::vector<std::string> carveMaze(std::mt19937& rng, MazeStats& stats);
+
 } // namespace relay

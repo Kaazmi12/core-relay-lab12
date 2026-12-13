@@ -1,0 +1,14 @@
+
+================ TASK 5 - Seeded iterative DFS maze ================
+Seed 42 first maze:
+  #######
+  #...#.#
+  ###.#.#
+  #...#.#
+  #.###.#
+  #.....#
+  #######
+Visited rooms: 9 (need 9)
+Carved passages: 8 (need 8)
+Floor tiles reachable by BFS: 17 (need 17)
+Maze checks PASS
