@@ -1,6 +1,26 @@
-# Core Relay Starter
+# Core Relay
 
-CS-250 Data Structures and Algorithms
+CS-250 Data Structures and Algorithms - Lab 12 (BSCS-15A)
+
+Group: Syed Shujah Ali Kazmi, M. Ammar Alam
+
+## What is in this project
+
+| File | Purpose |
+|---|---|
+| `include/sim.hpp`, `src/sim.cpp` | Our simulation: BFS routing, editable plans, FIFO command queues, `stepTick()`, iterative DFS maze, objective placement and replay checks. No raylib code. |
+| `src/console_main.cpp` | Console checks for Tasks 1-6 (`core_relay_console [task] [seed]`). |
+| `src/warmup.cpp` | Raylib warm-up: 5 x 5 practice grid, tile selection, Step / Run / Pause. |
+| `src/main.cpp` | Raylib game (Tasks 7-9). Prints the same tick trace as the console version. |
+| `traces/` | Console output saved as task evidence. |
+
+### Playing
+
+1. Click a robot to select it, then click tiles to append BFS routes from its planned endpoint. Click the selected robot's own tile to route back to it.
+2. **Wait** adds an idle tick, **Clear Plan** empties the selected robot's list. **Sample plan** / **Broken plan** load the Task 4 plans (or the generated winning replay).
+3. **Run** plays one tick every 0.5 s, **Pause** freezes the clock, **Step** runs exactly one tick, **Reset** returns to planning with the same plans.
+4. Type a seed and press **Generate** for a 7 x 7 maze. **Force reject** tests the 100-attempt fallback.
+
 
 The starter opens a raylib window with a single line of text. Use that launch to check the lab PC setup, then follow the Raylib warm-up in the manual.
 
@@ -13,7 +33,7 @@ cmake -S . -B build
 cmake --build build --config Debug
 ```
 
-With a Visual Studio generator, run `build\Debug\core_relay.exe`. With a single-configuration generator, run `build/core_relay` or `build\core_relay.exe` on Windows.
+This builds `core_relay` (game), `raylib_warmup` and `core_relay_console`. With a Visual Studio generator, run `build\Debug\core_relay.exe`. With a single-configuration generator, run `build/core_relay` or `build\core_relay.exe` on Windows.
 
 If the raylib package is installed outside CMake's search paths, configure with `-DCMAKE_PREFIX_PATH="C:/path/to/raylib/install"`. If you have unpacked the raylib source, configure with `-DRELAY_RAYLIB_SOURCE_DIR="C:/path/to/raylib"` instead. Use a fresh build folder when changing the compiler or dependency location. The starter uses local dependencies, so the lab PCs can build offline after raylib and the compiler are in place.
 
