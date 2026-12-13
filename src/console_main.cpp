@@ -158,6 +158,28 @@ static void task5(unsigned seed) {
                       ? "Maze checks PASS\n" : "Maze checks FAIL\n");
 }
 
+static void task6(unsigned seed) {
+    std::cout << "\n================ TASK 6 - Objectives and winning replay ================\n";
+    GenerationResult g = generateLevel(seed);
+    printLines(g.log);
+    if (!g.ok) return;
+    std::cout << "Seed " << g.seed << " accepted on attempt " << g.acceptedAttempt << "\n";
+    printLines(renderLevel(g.level));
+    std::cout << "Gate " << cellName(g.level.gate) << ", core " << cellName(g.level.core)
+              << ", exit " << cellName(g.level.exit) << ", parking " << cellName(g.level.cartParking) << "\n";
+    runTrace("Winning replay for seed " + std::to_string(seed), g.level, g.winningPlans);
+
+    GenerationResult again = generateLevel(seed);
+    std::cout << "\nSame seed generated twice -> identical layout: "
+              << (again.ok && sameLayout(g.level, again.level) ? "YES" : "NO")
+              << " (attempt " << again.acceptedAttempt << ")\n";
+
+    std::cout << "\nForced rejection test:\n";
+    GenerationResult forced = generateLevel(seed, true);
+    std::cout << "  attempts used: " << forced.attemptsUsed << ", ok = " << (forced.ok ? "true" : "false")
+              << "\n  " << forced.log.back() << "\n";
+}
+
 int main(int argc, char** argv) {
     std::string task = argc > 1 ? argv[1] : "all";
     unsigned seed = argc > 2 ? static_cast<unsigned>(std::strtoul(argv[2], nullptr, 10)) : 2026u;
@@ -165,5 +187,6 @@ int main(int argc, char** argv) {
     if (task == "all" || task == "2" || task == "3") task23();
     if (task == "all" || task == "4") task4();
     if (task == "all" || task == "5") task5(seed);
+    if (task == "all" || task == "6") task6(seed);
     return 0;
 }

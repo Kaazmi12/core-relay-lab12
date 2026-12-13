@@ -101,4 +101,22 @@ struct MazeStats {
 };
 std::vector<std::string> carveMaze(std::mt19937& rng, MazeStats& stats);
 
+// ---------- Task 6: generation ----------
+struct GenerationResult {
+    bool ok = false;
+    unsigned seed = 0;
+    int acceptedAttempt = 0;     // 1-based attempt number that was accepted
+    int attemptsUsed = 0;
+    Level level{};
+    Plans winningPlans{};
+    int deliveryTick = 0;
+    MazeStats stats{};
+    std::vector<std::string> log;
+};
+
+inline constexpr int maxGenerationAttempts = 100;
+GenerationResult generateLevel(unsigned seed, bool forceReject = false,
+                               int maxAttempts = maxGenerationAttempts);
+bool sameLayout(const Level& a, const Level& b);
+
 } // namespace relay

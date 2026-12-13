@@ -1,0 +1,85 @@
+
+================ TASK 6 - Objectives and winning replay ================
+Attempt 1: only 2 free tile(s) off the Runner route; four are needed - rejected
+Attempt 2: only 2 free tile(s) off the Runner route; four are needed - rejected
+Attempt 3: only 2 free tile(s) off the Runner route; four are needed - rejected
+Attempt 4: only 0 free tile(s) off the Runner route; four are needed - rejected
+Attempt 5: accepted after 1 placement replay(s); delivery on tick 11
+Seed 42 accepted on attempt 5
+    A B C D E F G 
+  1 # # # # # # # 
+  2 # E p S s R # 
+  3 # # # # # . # 
+  4 # * G . . . # 
+  5 # . # # # # # 
+  6 # . . . X C # 
+  7 # # # # # # # 
+  E/S/R robots, p plate, s switch, G gate, * core, X exit, C cart parking
+Gate C4, core B4, exit E6, parking F6
+
+--- Winning replay for seed 42 ---
+  Engineer: C2
+  Scout: E2
+  Runner: F3 -> F4 -> E4 -> D4 -> C4 -> B4 -> B5 -> B6 -> C6 -> D6 -> E6
+Tick 0 | STATE E=B2 S=D2 R=F2 Cart=F6(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at B2 | moves to C2 | gate opens
+Tick 1 | Scout at D2 | moves to E2 | switch freezes cart at F6
+Tick 1 | Runner at F2 | moves to F3
+Tick 1 | Cart at F6 | frozen
+Tick 1 | STATE E=C2 S=E2 R=F3 Cart=F6(frozen) gate=open core=not carried result=running
+Tick 2 | Engineer at C2 | no orders | stays
+Tick 2 | Scout at E2 | no orders | stays
+Tick 2 | Runner at F3 | moves to F4
+Tick 2 | Cart at F6 | frozen
+Tick 2 | STATE E=C2 S=E2 R=F4 Cart=F6(frozen) gate=open core=not carried result=running
+Tick 3 | Engineer at C2 | no orders | stays
+Tick 3 | Scout at E2 | no orders | stays
+Tick 3 | Runner at F4 | moves to E4
+Tick 3 | Cart at F6 | frozen
+Tick 3 | STATE E=C2 S=E2 R=E4 Cart=F6(frozen) gate=open core=not carried result=running
+Tick 4 | Engineer at C2 | no orders | stays
+Tick 4 | Scout at E2 | no orders | stays
+Tick 4 | Runner at E4 | moves to D4
+Tick 4 | Cart at F6 | frozen
+Tick 4 | STATE E=C2 S=E2 R=D4 Cart=F6(frozen) gate=open core=not carried result=running
+Tick 5 | Engineer at C2 | no orders | stays
+Tick 5 | Scout at E2 | no orders | stays
+Tick 5 | Runner at D4 | moves to C4
+Tick 5 | Cart at F6 | frozen
+Tick 5 | STATE E=C2 S=E2 R=C4 Cart=F6(frozen) gate=open core=not carried result=running
+Tick 6 | Engineer at C2 | no orders | stays
+Tick 6 | Scout at E2 | no orders | stays
+Tick 6 | Runner at C4 | moves to B4 | collects core
+Tick 6 | Cart at F6 | frozen
+Tick 6 | STATE E=C2 S=E2 R=B4 Cart=F6(frozen) gate=open core=carried result=running
+Tick 7 | Engineer at C2 | no orders | stays
+Tick 7 | Scout at E2 | no orders | stays
+Tick 7 | Runner at B4 | moves to B5
+Tick 7 | Cart at F6 | frozen
+Tick 7 | STATE E=C2 S=E2 R=B5 Cart=F6(frozen) gate=open core=carried result=running
+Tick 8 | Engineer at C2 | no orders | stays
+Tick 8 | Scout at E2 | no orders | stays
+Tick 8 | Runner at B5 | moves to B6
+Tick 8 | Cart at F6 | frozen
+Tick 8 | STATE E=C2 S=E2 R=B6 Cart=F6(frozen) gate=open core=carried result=running
+Tick 9 | Engineer at C2 | no orders | stays
+Tick 9 | Scout at E2 | no orders | stays
+Tick 9 | Runner at B6 | moves to C6
+Tick 9 | Cart at F6 | frozen
+Tick 9 | STATE E=C2 S=E2 R=C6 Cart=F6(frozen) gate=open core=carried result=running
+Tick 10 | Engineer at C2 | no orders | stays
+Tick 10 | Scout at E2 | no orders | stays
+Tick 10 | Runner at C6 | moves to D6
+Tick 10 | Cart at F6 | frozen
+Tick 10 | STATE E=C2 S=E2 R=D6 Cart=F6(frozen) gate=open core=carried result=running
+Tick 11 | Engineer at C2 | no orders | stays
+Tick 11 | Scout at E2 | no orders | stays
+Tick 11 | Runner at D6 | moves to E6 | delivers core - MISSION COMPLETE
+Tick 11 | STATE E=C2 S=E2 R=E6 Cart=F6(frozen) gate=open core=carried result=DELIVERED
+Outcome: DELIVERED on tick 11
+
+Same seed generated twice -> identical layout: YES (attempt 5)
+
+Forced rejection test:
+  attempts used: 100, ok = false
+  Generation failed after 100 attempts - falling back to the fixed map

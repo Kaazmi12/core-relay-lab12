@@ -390,4 +390,131 @@ std::vector<std::string> carveMaze(std::mt19937& rng, MazeStats& stats) {
     return grid;
 }
 
+// ===================== Task 6: objectives and replay =====================
+
+static std::vector<Plans::Command> toCommands(const std::vector<Cell>& cells) {
+    return std::vector<Plans::Command>(cells.begin(), cells.end());
+}
+
+GenerationResult generateLevel(unsigned seed, bool forceReject, int maxAttempts) {
+    GenerationResult out;
+    out.seed = seed;
+    std::mt19937 rng(seed);                   // one engine, reused by every attempt
+    auto note = [&](int attempt, const std::string& s) {
+        out.log.push_back("Attempt " + std::to_string(attempt) + ": " + s);
+    };
+
+    for (int attempt = 1; attempt <= maxAttempts; ++attempt) {
+        out.attemptsUsed = attempt;
+        MazeStats stats;
+        auto grid = carveMaze(rng, stats);
+        if (stats.visitedRooms != 9 || stats.carvedPassages != 8 || stats.reachableFloor != 17) {
+            note(attempt, "maze check failed");
+            continue;
+        }
+
+        Level lv{};
+        lv.terrain = grid;
+        lv.gate = Cell{-1, -1};
+
+        // Runner in a random carved room.
+        std::vector<Cell> rooms;
+        for (int r = 1; r <= 5; r += 2)
+            for (int c = 1; c <= 5; c += 2) rooms.push_back({r, c});
+        std::uniform_int_distribution<int> roomPick(0, static_cast<int>(rooms.size()) - 1);
+        Cell runner = rooms[roomPick(rng)];
+
+        // Farthest floor tile; ties -> smallest row, then smallest column.
+        auto dist = bfsDistances(lv, runner);
+        Cell far = runner;
+        int best = -1;
+        for (int r = 0; r < rowsOf(lv); ++r)
+            for (int c = 0; c < colsOf(lv); ++c)
+                if (dist[r][c] > best) { best = dist[r][c]; far = {r, c}; }
+
+        std::vector<Cell> route{runner};      // route including the start
+        auto tail = findPath(lv, runner, far);
+        route.insert(route.end(), tail->begin(), tail->end());
+
+        Cell parking = route.back();          // final dead end parks the cart
+        route.pop_back();                     // remove parking from the route
+        Cell exit = route.back();             // preceding tile is the exit
+        int L = static_cast<int>(route.size()) - 1;
+        if (L < 4) {
+            note(attempt, "Runner route of " + std::to_string(L) + " moves is shorter than 4 - rejected");
+            continue;
+        }
+
+        lv.runner = runner;
+        lv.cartParking = parking;
+        lv.exit = exit;
+        lv.gate = route[L / 2];
+        lv.core = route[L / 2 + 1];
+
+        auto reachable = bfsReachable(lv, runner, true);      // gate blocked
+        if (std::find(reachable.begin(), reachable.end(), lv.core) != reachable.end()) {
+            note(attempt, "core reachable with gate closed - rejected");
+            continue;
+        }
+
+        if (forceReject) {
+            note(attempt, "forced rejection (testing the exhaustion branch)");
+            continue;
+        }
+
+        Simulation trial;                     // separate instance: player's board untouched
+        ReplayHooks hooks{
+            [&trial](const Level& l, const Plans& p) { trial.start(l, p); },
+            [&trial]() { return trial.stepTick(); }};
+
+        bool accepted = false;
+        int tried = 0;
+        const auto placements = supportPlacements(reachable, route);
+        for (const SupportPlacement& place : placements) {
+            lv.engineer = place.engineer;
+            lv.plate = place.plate;
+            lv.scout = place.scout;
+            lv.switchTile = place.switchTile;
+            auto engRoute = findPath(lv, lv.engineer, lv.plate, true);
+            auto scoutRoute = findPath(lv, lv.scout, lv.switchTile, true);
+            if (!engRoute || !scoutRoute) continue;           // support must reach objective
+            ++tried;
+            Plans direct;
+            direct.engineer = toCommands(*engRoute);
+            direct.scout = toCommands(*scoutRoute);
+            direct.runner = toCommands(std::vector<Cell>(route.begin() + 1, route.end()));
+            auto win = validateReplay(lv, direct, hooks);
+            if (win) {
+                out.ok = true;
+                out.acceptedAttempt = attempt;
+                out.level = lv;
+                out.winningPlans = win->plans;
+                out.deliveryTick = win->deliveryTick;
+                out.stats = stats;
+                note(attempt, "accepted after " + std::to_string(tried) +
+                                  " placement replay(s); delivery on tick " +
+                                  std::to_string(win->deliveryTick));
+                accepted = true;
+                break;
+            }
+        }
+        if (accepted) return out;
+        if (placements.empty())
+            note(attempt, "only " + std::to_string(reachable.size() - (L / 2)) +
+                              " free tile(s) off the Runner route; four are needed - rejected");
+        else
+            note(attempt, std::to_string(tried) + " placement replay(s) failed - rejected");
+    }
+    out.log.push_back("Generation failed after " + std::to_string(maxAttempts) +
+                      " attempts - falling back to the fixed map");
+    return out;
+}
+
+bool sameLayout(const Level& a, const Level& b) {
+    return a.terrain == b.terrain && a.engineer == b.engineer && a.scout == b.scout &&
+           a.runner == b.runner && a.plate == b.plate && a.gate == b.gate &&
+           a.switchTile == b.switchTile && a.core == b.core && a.exit == b.exit &&
+           a.cartParking == b.cartParking;
+}
+
 } // namespace relay
