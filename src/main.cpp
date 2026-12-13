@@ -269,12 +269,39 @@ void drawBoard(const App& app) {
 
 } // namespace
 
-int main() {
+int main(int argc, char** argv) {
     InitWindow(kScreenW, kScreenH, "Core Relay");
     SetTargetFPS(60);
 
     App app;
     backToPlanning(app);
+
+    // Optional demo start states used for report screenshots:
+    //   core_relay --demo blocked   broken Engineer plan, stepped to the blocked tick
+    //   core_relay --demo win       generated seed 42 with its winning replay, run to delivery
+    std::string demo = argc > 2 && std::string(argv[1]) == "--demo" ? argv[2] : "";
+    if (demo == "blocked") {
+        app.plans.engineer = {Cell{1, 1}, Cell{1, 0}};
+        backToPlanning(app);
+        beginRun(app);
+        app.mode = Mode::Paused;
+        doTick(app);
+        doTick(app);
+        app.message = "Broken plan stepped to tick 2: Runner blocked by the closed gate.";
+    } else if (demo == "win") {
+        GenerationResult g = generateLevel(42);
+        for (const auto& l : g.log) std::printf("%s\n", l.c_str());
+        if (g.ok) {
+            app.seedText = "42";
+            app.generatedWin = g.winningPlans;
+            app.haveGeneratedWin = true;
+            loadLevel(app, g.level, "Generated seed 42 (attempt " + std::to_string(g.acceptedAttempt) + ")",
+                      g.winningPlans);
+            beginRun(app);
+            app.mode = Mode::Paused;
+            while (app.mode == Mode::Paused) doTick(app);
+        }
+    }
 
     const int bx = kPanelX, bw = 132, bh = 40, gap = 10;
     Button fixedBtn{{(float)bx, 20, 150, (float)bh}, "Fixed map"};
