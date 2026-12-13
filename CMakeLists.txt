@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(CoreRelay LANGUAGES C CXX)
 
-option(RELAY_BUILD_WINDOW "Build the raylib window" ON)
+option(RELAY_BUILD_WINDOW "Build the raylib windows (game and warm-up)" ON)
 set(RELAY_RAYLIB_SOURCE_DIR "" CACHE PATH "Optional path to an unpacked raylib source tree")
 
 set(CMAKE_CXX_STANDARD 17)
@@ -29,4 +29,6 @@ if(RELAY_BUILD_WINDOW)
     endif()
     add_executable(core_relay src/main.cpp)
     target_link_libraries(core_relay PRIVATE relay_sim raylib)
+    add_executable(raylib_warmup src/warmup.cpp)
+    target_link_libraries(raylib_warmup PRIVATE raylib)
 endif()
