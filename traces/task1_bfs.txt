@@ -1,0 +1,16 @@
+
+================ TASK 1 - Board and BFS route ================
+    A B C D E 
+  1 # # # # # 
+  2 E p # # # 
+  3 R . G * X 
+  4 S s # # C 
+  5 # # # # # 
+  E/S/R robots, p plate, s switch, G gate, * core, X exit, C cart parking
+Board 5 x 5, gate starts closed.
+findPath(A3, E3): B3 C3 D3 E3   [checkpoint PASS]
+Runner: route A3 -> E3 adds 4 move(s)
+Select current endpoint again -> Runner: route E3 -> E3 adds 0 move(s)
+Waypoint C2 -> Runner: C2 is a wall - rejected, plan unchanged
+Waypoint J8 -> Runner: J8 is outside the board - rejected, plan unchanged
+Runner plan now has 4 moves (unchanged by rejections)

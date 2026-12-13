@@ -1,0 +1,198 @@
+#include "sim.hpp"
+
+#include <algorithm>
+#include <cstdlib>
+#include <sstream>
+
+namespace relay {
+
+namespace {
+const int dRow[4] = {-1, 0, 1, 0};   // up, right, down, left
+const int dCol[4] = {0, 1, 0, -1};
+} // namespace
+
+const char* robotName(int robot) {
+    static const char* names[] = {"Engineer", "Scout", "Runner"};
+    return names[robot];
+}
+
+std::string cellName(Cell c) {
+    std::string s(1, static_cast<char>('A' + c.col));
+    return s + std::to_string(c.row + 1);
+}
+
+std::string commandName(const Plans::Command& cmd) {
+    return cmd ? cellName(*cmd) : std::string("Wait");
+}
+
+// ===================== Task 1: board and BFS =====================
+
+int rowsOf(const Level& level) { return static_cast<int>(level.terrain.size()); }
+int colsOf(const Level& level) { return level.terrain.empty() ? 0 : static_cast<int>(level.terrain[0].size()); }
+
+bool inBounds(const Level& level, Cell c) {
+    return c.row >= 0 && c.row < rowsOf(level) && c.col >= 0 && c.col < colsOf(level);
+}
+
+bool isWall(const Level& level, Cell c) {
+    return !inBounds(level, c) || level.terrain[c.row][c.col] == '#';
+}
+
+static bool passable(const Level& level, Cell c, bool gateBlocked) {
+    return !isWall(level, c) && !(gateBlocked && c == level.gate);
+}
+
+std::optional<std::vector<Cell>> findPath(const Level& level, Cell start, Cell goal, bool gateBlocked) {
+    if (!passable(level, goal, gateBlocked)) return std::nullopt;
+    if (start == goal) return std::vector<Cell>{};           // zero moves
+
+    const int R = rowsOf(level), C = colsOf(level);
+    std::vector<int> parent(R * C, -2);                       // -2 = not visited
+    std::queue<Cell> frontier;
+    parent[start.row * C + start.col] = -1;                   // mark when enqueued
+    frontier.push(start);
+
+    while (!frontier.empty()) {
+        Cell cur = frontier.front();
+        frontier.pop();
+        if (cur == goal) break;
+        for (int d = 0; d < 4; ++d) {
+            Cell next{cur.row + dRow[d], cur.col + dCol[d]};
+            if (!passable(level, next, gateBlocked)) continue;
+            int& p = parent[next.row * C + next.col];
+            if (p != -2) continue;
+            p = cur.row * C + cur.col;                        // record parent
+            frontier.push(next);
+        }
+    }
+    if (parent[goal.row * C + goal.col] == -2) return std::nullopt;   // unreachable
+
+    std::vector<Cell> route;                                  // follow parents back
+    for (Cell c = goal; !(c == start);) {
+        route.push_back(c);
+        int p = parent[c.row * C + c.col];
+        c = Cell{p / C, p % C};
+    }
+    std::reverse(route.begin(), route.end());                 // start omitted
+    return route;
+}
+
+std::vector<std::vector<int>> bfsDistances(const Level& level, Cell start, bool gateBlocked) {
+    const int R = rowsOf(level), C = colsOf(level);
+    std::vector<std::vector<int>> dist(R, std::vector<int>(C, -1));
+    if (!passable(level, start, gateBlocked)) return dist;
+    std::queue<Cell> frontier;
+    dist[start.row][start.col] = 0;
+    frontier.push(start);
+    while (!frontier.empty()) {
+        Cell cur = frontier.front();
+        frontier.pop();
+        for (int d = 0; d < 4; ++d) {
+            Cell next{cur.row + dRow[d], cur.col + dCol[d]};
+            if (!passable(level, next, gateBlocked) || dist[next.row][next.col] != -1) continue;
+            dist[next.row][next.col] = dist[cur.row][cur.col] + 1;
+            frontier.push(next);
+        }
+    }
+    return dist;
+}
+
+std::vector<Cell> bfsReachable(const Level& level, Cell start, bool gateBlocked) {
+    std::vector<Cell> order;
+    const int R = rowsOf(level), C = colsOf(level);
+    std::vector<char> seen(R * C, 0);
+    if (!passable(level, start, gateBlocked)) return order;
+    std::queue<Cell> frontier;
+    seen[start.row * C + start.col] = 1;
+    frontier.push(start);
+    while (!frontier.empty()) {
+        Cell cur = frontier.front();
+        frontier.pop();
+        order.push_back(cur);
+        for (int d = 0; d < 4; ++d) {
+            Cell next{cur.row + dRow[d], cur.col + dCol[d]};
+            if (!passable(level, next, gateBlocked) || seen[next.row * C + next.col]) continue;
+            seen[next.row * C + next.col] = 1;
+            frontier.push(next);
+        }
+    }
+    return order;
+}
+
+std::vector<std::string> renderLevel(const Level& level) {
+    std::vector<std::string> lines;
+    std::string header = "    ";
+    for (int c = 0; c < colsOf(level); ++c) header += std::string(1, 'A' + c) + " ";
+    lines.push_back(header);
+    for (int r = 0; r < rowsOf(level); ++r) {
+        std::string line = (r + 1 < 10 ? "  " : " ") + std::to_string(r + 1) + " ";
+        for (int c = 0; c < colsOf(level); ++c) {
+            Cell x{r, c};
+            char ch = level.terrain[r][c] == '#' ? '#' : '.';
+            if (x == level.plate) ch = 'p';
+            if (x == level.switchTile) ch = 's';
+            if (x == level.gate) ch = 'G';
+            if (x == level.core) ch = '*';
+            if (x == level.exit) ch = 'X';
+            if (x == level.cartParking) ch = 'C';
+            if (x == level.engineer) ch = 'E';
+            if (x == level.scout) ch = 'S';
+            if (x == level.runner) ch = 'R';
+            line += std::string(1, ch) + " ";
+        }
+        lines.push_back(line);
+    }
+    lines.push_back("  E/S/R robots, p plate, s switch, G gate, * core, X exit, C cart parking");
+    return lines;
+}
+
+
+// ===================== Task 2: editable plans =====================
+
+std::vector<Plans::Command>& planOf(Plans& plans, int robot) {
+    return robot == Engineer ? plans.engineer : robot == Scout ? plans.scout : plans.runner;
+}
+const std::vector<Plans::Command>& planOf(const Plans& plans, int robot) {
+    return robot == Engineer ? plans.engineer : robot == Scout ? plans.scout : plans.runner;
+}
+
+Cell startOf(const Level& level, int robot) {
+    return robot == Engineer ? level.engineer : robot == Scout ? level.scout : level.runner;
+}
+
+Cell plannedEndpoint(const Level& level, const Plans& plans, int robot) {
+    Cell end = startOf(level, robot);
+    for (const auto& cmd : planOf(plans, robot))
+        if (cmd) end = *cmd;                                  // a Wait keeps the position
+    return end;
+}
+
+bool appendWaypoint(const Level& level, Plans& plans, int robot, Cell dest, std::string& message) {
+    const std::string who = robotName(robot);
+    if (!inBounds(level, dest)) {
+        message = who + ": " + cellName(dest) + " is outside the board - rejected, plan unchanged";
+        return false;
+    }
+    if (isWall(level, dest)) {
+        message = who + ": " + cellName(dest) + " is a wall - rejected, plan unchanged";
+        return false;
+    }
+    Cell from = plannedEndpoint(level, plans, robot);
+    auto route = findPath(level, from, dest);
+    if (!route) {
+        message = who + ": " + cellName(dest) + " is unreachable from " + cellName(from) +
+                  " - rejected, plan unchanged";
+        return false;
+    }
+    for (Cell c : *route) planOf(plans, robot).push_back(c);
+    std::ostringstream out;
+    out << who << ": route " << cellName(from) << " -> " << cellName(dest) << " adds "
+        << route->size() << " move(s)";
+    message = out.str();
+    return true;
+}
+
+void appendWait(Plans& plans, int robot) { planOf(plans, robot).push_back(std::nullopt); }
+void clearPlan(Plans& plans, int robot) { planOf(plans, robot).clear(); }
+
+} // namespace relay
