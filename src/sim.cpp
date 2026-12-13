@@ -195,4 +195,155 @@ bool appendWaypoint(const Level& level, Plans& plans, int robot, Cell dest, std:
 void appendWait(Plans& plans, int robot) { planOf(plans, robot).push_back(std::nullopt); }
 void clearPlan(Plans& plans, int robot) { planOf(plans, robot).clear(); }
 
+// ===================== Tasks 2-3: execution =====================
+
+void Simulation::start(const Level& lvl, const Plans& p) {
+    level = lvl;
+    plans = p;
+    reset();
+}
+
+void Simulation::reset() {
+    for (int r = 0; r < RobotCount; ++r) {
+        robots[r] = startOf(level, r);
+        queues[r] = std::queue<Plans::Command>();
+        for (const auto& cmd : planOf(plans, r)) queues[r].push(cmd);   // copy into FIFO
+        blocked[r] = BlockedMove{};
+    }
+    cart = level.cartParking;
+    cartFrozen = false;
+    carryingCore = false;
+    gateOpen = robots[Engineer] == level.plate;
+    tick = 0;
+    result = ReplayResult::Running;
+    history.clear();
+    reported_ = 0;
+}
+
+void Simulation::log(const std::string& line) { history.push_back(line); }
+
+std::vector<std::string> Simulation::takeNewEvents() {
+    std::vector<std::string> fresh(history.begin() + reported_, history.end());
+    reported_ = history.size();
+    return fresh;
+}
+
+std::string Simulation::occupantAt(Cell c, int ignoreRobot) const {
+    for (int r = 0; r < RobotCount; ++r)
+        if (r != ignoreRobot && robots[r] == c) return robotName(r);
+    if (cart == c) return "cart";
+    return "";
+}
+
+std::string Simulation::blockReason(int robot, Cell to) const {
+    Cell at = robots[robot];
+    if (std::abs(at.row - to.row) + std::abs(at.col - to.col) != 1) return "non-adjacent order";
+    if (!inBounds(level, to)) return "board edge";
+    if (isWall(level, to)) return "wall";
+    if (to == level.gate && !gateOpen) return "closed gate";
+    std::string who = occupantAt(to, robot);
+    if (!who.empty()) return who;
+    return "";
+}
+
+void Simulation::actRobot(int robot) {
+    const std::string head = "Tick " + std::to_string(tick) + " | " + robotName(robot) + " at " +
+                             cellName(robots[robot]);
+    auto& q = queues[robot];
+    if (q.empty()) {
+        log(head + " | no orders | stays");
+        return;
+    }
+    Plans::Command cmd = q.front();
+    if (!cmd) {
+        q.pop();
+        log(head + " | Wait | stays");
+        return;
+    }
+    Cell to = *cmd;
+    std::string reason = blockReason(robot, to);
+    if (!reason.empty()) {
+        blocked[robot] = BlockedMove{true, to, reason};
+        log(head + " | " + cellName(to) + " blocked by " + reason + " | Move retained");
+        return;
+    }
+    q.pop();
+    robots[robot] = to;
+    std::string effects;
+    if (robot == Engineer) {
+        bool open = robots[Engineer] == level.plate;
+        if (open && !gateOpen) effects = " | gate opens";
+        if (!open && gateOpen) effects = " | gate closes";
+        gateOpen = open;
+    } else if (robot == Scout) {
+        if (to == level.switchTile && !cartFrozen) {
+            cartFrozen = true;
+            effects = " | switch freezes cart at " + cellName(cart);
+        }
+    } else {
+        if (to == level.core && !carryingCore) {
+            carryingCore = true;
+            effects = " | collects core";
+        }
+        if (to == level.exit && carryingCore) {
+            result = ReplayResult::Delivered;
+            effects += " | delivers core - MISSION COMPLETE";
+        }
+    }
+    log(head + " | moves to " + cellName(to) + effects);
+}
+
+void Simulation::moveCart() {
+    const std::string head = "Tick " + std::to_string(tick) + " | Cart at " + cellName(cart);
+    if (cartFrozen) {
+        log(head + " | frozen");
+        return;
+    }
+    Cell target = cart == level.cartParking ? level.exit : level.cartParking;
+    std::string who = occupantAt(target, -1);
+    if (!who.empty()) {
+        log(head + " | " + cellName(target) + " occupied by " + who + " | stays");
+        return;
+    }
+    cart = target;
+    log(head + " | moves to " + cellName(target));
+}
+
+ReplayResult Simulation::stepTick() {
+    if (result != ReplayResult::Running) return result;
+    ++tick;
+    for (auto& b : blocked) b = BlockedMove{};
+    for (int r = 0; r < RobotCount; ++r) {
+        actRobot(r);
+        if (result == ReplayResult::Delivered) {          // win stops the tick immediately
+            log("Tick " + std::to_string(tick) + " | " + stateLine());
+            return result;
+        }
+    }
+    moveCart();
+    if (tick >= tickLimit) {
+        result = ReplayResult::Failed;
+        log("Tick " + std::to_string(tick) + " | deadline reached without delivery - MISSION FAILED");
+    }
+    log("Tick " + std::to_string(tick) + " | " + stateLine());
+    return result;
+}
+
+std::string Simulation::nextCommand(int robot) const {
+    if (queues[robot].empty()) return "(empty)";
+    return commandName(queues[robot].front());
+}
+
+std::string Simulation::stateLine() const {
+    std::ostringstream out;
+    out << "STATE E=" << cellName(robots[Engineer]) << " S=" << cellName(robots[Scout])
+        << " R=" << cellName(robots[Runner]) << " Cart=" << cellName(cart)
+        << (cartFrozen ? "(frozen)" : "(moving)") << " gate=" << (gateOpen ? "open" : "closed")
+        << " core=" << (carryingCore ? "carried" : "not carried") << " result="
+        << (result == ReplayResult::Delivered ? "DELIVERED"
+            : result == ReplayResult::Failed  ? "FAILED"
+                                              : "running");
+    return out.str();
+}
+
 } // namespace relay

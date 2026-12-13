@@ -50,4 +50,47 @@ bool appendWaypoint(const Level& level, Plans& plans, int robot, Cell dest, std:
 void appendWait(Plans& plans, int robot);
 void clearPlan(Plans& plans, int robot);
 
+// ---------- Tasks 2-3: execution ----------
+struct BlockedMove {
+    bool active = false;
+    Cell target{0, 0};
+    std::string reason;
+};
+
+class Simulation {
+public:
+    // Fresh state from a level and copies of the plans (rebuilds the FIFO queues).
+    void start(const Level& level, const Plans& plans);
+    // Restore the initial level, tick 0, empty history; queues rebuilt from the same plans.
+    void reset();
+    // Advance exactly one tick. Order: Engineer, Scout, Runner, cart.
+    ReplayResult stepTick();
+
+    std::string nextCommand(int robot) const;      // front of queue, for display
+    std::string stateLine() const;                 // positions, gate, core, result
+    std::vector<std::string> takeNewEvents();      // events since the last call
+
+    // State (read-only for the UI)
+    Level level;
+    Plans plans;
+    Cell robots[RobotCount]{};
+    Cell cart{0, 0};
+    bool cartFrozen = false;
+    bool gateOpen = false;
+    bool carryingCore = false;
+    int tick = 0;
+    ReplayResult result = ReplayResult::Running;
+    std::queue<Plans::Command> queues[RobotCount];
+    BlockedMove blocked[RobotCount];
+    std::vector<std::string> history;              // full event log of this run
+
+private:
+    void log(const std::string& line);
+    std::string blockReason(int robot, Cell to) const;
+    std::string occupantAt(Cell c, int ignoreRobot) const;
+    void actRobot(int robot);
+    void moveCart();
+    size_t reported_ = 0;
+};
+
 } // namespace relay
