@@ -1,0 +1,16 @@
+{
+  "configurations": [
+    {
+      "name": "MinGW (raylib w64devkit)",
+      "includePath": [
+        "${workspaceFolder}/include",
+        "${workspaceFolder}/../raylib-5.5/src"
+      ],
+      "compilerPath": "C:/raylib/w64devkit/bin/g++.exe",
+      "cStandard": "c11",
+      "cppStandard": "c++17",
+      "intelliSenseMode": "windows-gcc-x64"
+    }
+  ],
+  "version": 4
+}

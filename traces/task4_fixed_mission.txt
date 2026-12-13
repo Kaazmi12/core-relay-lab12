@@ -1,5 +1,5 @@
 
-================ TASK 4 - Fixed mission traces ================
+================ TASK 4 - Successful plan ================
 
 --- Successful plan ---
   Engineer: B2 -> Wait -> Wait -> A2
@@ -27,6 +27,7 @@ Tick 4 | Runner at D3 | moves to E3 | delivers core - MISSION COMPLETE
 Tick 4 | STATE E=A2 S=B4 R=E3 Cart=E4(frozen) gate=closed core=carried result=DELIVERED
 Outcome: DELIVERED on tick 4
 
+================ TASK 4 - Broken plan ================
 Prediction: tick 2 is the first blocked tick; Runner keeps Move C3 at the front.
 
 --- Broken plan (both Engineer waits removed) ---
@@ -97,7 +98,8 @@ Tick 12 | deadline reached without delivery - MISSION FAILED
 Tick 12 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=FAILED
 Outcome: FAILED at tick 12
 
-Searching for the fewest Engineer waits that restore success:
+================ TASK 4 - Repairing the plan ================
+Fewest Engineer waits that restore success:
   0 wait(s): failed at tick 12
   1 wait(s): delivered on tick 4
 
@@ -126,8 +128,6 @@ Tick 4 | Scout at B4 | no orders | stays
 Tick 4 | Runner at D3 | moves to E3 | delivers core - MISSION COMPLETE
 Tick 4 | STATE E=A2 S=B4 R=E3 Cart=E4(frozen) gate=closed core=carried result=DELIVERED
 Outcome: DELIVERED on tick 4
-
-================ TASK 4 - Additional checks ================
 
 --- Check 1: Scout plan cleared (expect E3 blocked on tick 4, win on tick 5) ---
   Engineer: B2 -> Wait -> Wait -> A2

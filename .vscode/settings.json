@@ -1,0 +1,6 @@
+{
+  "terminal.integrated.scrollback": 5000,
+  "files.eol": "\n",
+  "workbench.panel.opensMaximized": "always",
+  "terminal.integrated.fontSize": 13
+}

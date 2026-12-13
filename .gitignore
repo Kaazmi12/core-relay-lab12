@@ -3,3 +3,8 @@ build-*/
 out/
 .vs/
 *.exe
+build_log.txt
+screenshot*.png
+screenshots/*.tmp
+push_log.txt
+push_to_github.bat

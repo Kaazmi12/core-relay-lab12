@@ -17,7 +17,13 @@ Seed 42 accepted on attempt 5
   E/S/R robots, p plate, s switch, G gate, * core, X exit, C cart parking
 Gate C4, core B4, exit E6, parking F6
 
---- Winning replay for seed 42 ---
+Same seed generated twice -> identical layout: YES (attempt 5)
+
+Forced rejection test:
+  attempts used: 100, ok = false
+  Generation failed after 100 attempts - falling back to the fixed map
+
+--- Winning replay for seed 42 (accepted attempt 5) ---
   Engineer: C2
   Scout: E2
   Runner: F3 -> F4 -> E4 -> D4 -> C4 -> B4 -> B5 -> B6 -> C6 -> D6 -> E6
@@ -77,9 +83,3 @@ Tick 11 | Scout at E2 | no orders | stays
 Tick 11 | Runner at D6 | moves to E6 | delivers core - MISSION COMPLETE
 Tick 11 | STATE E=C2 S=E2 R=E6 Cart=F6(frozen) gate=open core=carried result=DELIVERED
 Outcome: DELIVERED on tick 11
-
-Same seed generated twice -> identical layout: YES (attempt 5)
-
-Forced rejection test:
-  attempts used: 100, ok = false
-  Generation failed after 100 attempts - falling back to the fixed map
