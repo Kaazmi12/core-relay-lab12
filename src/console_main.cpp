@@ -12,6 +12,33 @@ static void printLines(const std::vector<std::string>& lines) {
     for (const auto& l : lines) std::cout << l << "\n";
 }
 
+static void printPlan(const Plans& plans) {
+    for (int r = 0; r < RobotCount; ++r) {
+        std::cout << "  " << robotName(r) << ": ";
+        const auto& p = planOf(plans, r);
+        if (p.empty()) std::cout << "(empty)";
+        for (size_t i = 0; i < p.size(); ++i) std::cout << (i ? " -> " : "") << commandName(p[i]);
+        std::cout << "\n";
+    }
+}
+
+// Runs a plan to completion and prints the full trace. Returns the result.
+static ReplayResult runTrace(const std::string& title, const Level& level, const Plans& plans,
+                             Simulation* keep = nullptr) {
+    std::cout << "\n--- " << title << " ---\n";
+    printPlan(plans);
+    Simulation sim;
+    sim.start(level, plans);
+    std::cout << "Tick 0 | " << sim.stateLine() << "\n";
+    while (sim.stepTick() == ReplayResult::Running) {}
+    printLines(sim.history);
+    std::cout << "Outcome: "
+              << (sim.result == ReplayResult::Delivered ? "DELIVERED on tick " : "FAILED at tick ")
+              << sim.tick << "\n";
+    if (keep) *keep = sim;
+    return sim.result;
+}
+
 static void task1() {
     std::cout << "\n================ TASK 1 - Board and BFS route ================\n";
     Level level = trainingLevel();
@@ -55,9 +82,71 @@ static void task23() {
               << "Tick 0 | " << sim.stateLine() << "\n";
 }
 
+static void task4() {
+    std::cout << "\n================ TASK 4 - Fixed mission traces ================\n";
+    Level level = trainingLevel();
+    runTrace("Successful plan", level, trainingPlan());
+
+    Plans broken = trainingPlan();
+    broken.engineer = {Cell{1, 1}, Cell{1, 0}};
+    std::cout << "\nPrediction: tick 2 is the first blocked tick; Runner keeps Move C3 at the front.\n";
+    Simulation b;
+    runTrace("Broken plan (both Engineer waits removed)", level, broken, &b);
+
+    std::cout << "\nSearching for the fewest Engineer waits that restore success:\n";
+    int minimum = -1;
+    for (int waits = 0; waits <= 2 && minimum < 0; ++waits) {
+        Plans p = trainingPlan();
+        p.engineer = {Cell{1, 1}};
+        for (int i = 0; i < waits; ++i) p.engineer.push_back(std::nullopt);
+        p.engineer.push_back(Cell{1, 0});
+        Simulation s;
+        s.start(level, p);
+        while (s.stepTick() == ReplayResult::Running) {}
+        std::cout << "  " << waits << " wait(s): "
+                  << (s.result == ReplayResult::Delivered ? "delivered on tick " : "failed at tick ")
+                  << s.tick << "\n";
+        if (s.result == ReplayResult::Delivered) minimum = waits;
+    }
+    Plans repaired = trainingPlan();
+    repaired.engineer = {Cell{1, 1}, std::nullopt, Cell{1, 0}};
+    runTrace("Repaired plan (" + std::to_string(minimum) + " Engineer wait)", level, repaired);
+
+    std::cout << "\n================ TASK 4 - Additional checks ================\n";
+    Plans noScout = trainingPlan();
+    noScout.scout.clear();
+    runTrace("Check 1: Scout plan cleared (expect E3 blocked on tick 4, win on tick 5)", level, noScout);
+
+    Plans lateScout = trainingPlan();
+    lateScout.scout.insert(lateScout.scout.begin(), std::nullopt);
+    runTrace("Check 2: Scout delayed one tick (expect cart frozen on E3, failure)", level, lateScout);
+
+    std::cout << "\n--- Check 3: append waypoint C2 to the Runner ---\n";
+    Plans withC2 = trainingPlan();
+    size_t before = withC2.runner.size();
+    std::string msg;
+    bool ok = appendWaypoint(level, withC2, Runner, Cell{1, 2}, msg);
+    std::cout << msg << "\nAccepted: " << (ok ? "yes" : "no") << ", Runner commands before "
+              << before << " after " << withC2.runner.size() << "\n";
+    printPlan(withC2);
+
+    std::cout << "\n--- Check 4: Reset and repeat ---\n";
+    Simulation s;
+    s.start(level, trainingPlan());
+    while (s.stepTick() == ReplayResult::Running) {}
+    auto first = s.history;
+    int firstTick = s.tick;
+    s.reset();
+    while (s.stepTick() == ReplayResult::Running) {}
+    std::cout << "Run 1: " << first.size() << " events, delivered tick " << firstTick << "\n"
+              << "Run 2: " << s.history.size() << " events, delivered tick " << s.tick << "\n"
+              << "Identical event sequence: " << (first == s.history ? "YES" : "NO") << "\n";
+}
+
 int main(int argc, char** argv) {
     std::string task = argc > 1 ? argv[1] : "all";
     if (task == "all" || task == "1") task1();
     if (task == "all" || task == "2" || task == "3") task23();
+    if (task == "all" || task == "4") task4();
     return 0;
 }

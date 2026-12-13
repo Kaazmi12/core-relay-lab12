@@ -1,0 +1,241 @@
+
+================ TASK 4 - Fixed mission traces ================
+
+--- Successful plan ---
+  Engineer: B2 -> Wait -> Wait -> A2
+  Scout: B4
+  Runner: B3 -> C3 -> D3 -> E3
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at A2 | moves to B2 | gate opens
+Tick 1 | Scout at A4 | moves to B4 | switch freezes cart at E4
+Tick 1 | Runner at A3 | moves to B3
+Tick 1 | Cart at E4 | frozen
+Tick 1 | STATE E=B2 S=B4 R=B3 Cart=E4(frozen) gate=open core=not carried result=running
+Tick 2 | Engineer at B2 | Wait | stays
+Tick 2 | Scout at B4 | no orders | stays
+Tick 2 | Runner at B3 | moves to C3
+Tick 2 | Cart at E4 | frozen
+Tick 2 | STATE E=B2 S=B4 R=C3 Cart=E4(frozen) gate=open core=not carried result=running
+Tick 3 | Engineer at B2 | Wait | stays
+Tick 3 | Scout at B4 | no orders | stays
+Tick 3 | Runner at C3 | moves to D3 | collects core
+Tick 3 | Cart at E4 | frozen
+Tick 3 | STATE E=B2 S=B4 R=D3 Cart=E4(frozen) gate=open core=carried result=running
+Tick 4 | Engineer at B2 | moves to A2 | gate closes
+Tick 4 | Scout at B4 | no orders | stays
+Tick 4 | Runner at D3 | moves to E3 | delivers core - MISSION COMPLETE
+Tick 4 | STATE E=A2 S=B4 R=E3 Cart=E4(frozen) gate=closed core=carried result=DELIVERED
+Outcome: DELIVERED on tick 4
+
+Prediction: tick 2 is the first blocked tick; Runner keeps Move C3 at the front.
+
+--- Broken plan (both Engineer waits removed) ---
+  Engineer: B2 -> A2
+  Scout: B4
+  Runner: B3 -> C3 -> D3 -> E3
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at A2 | moves to B2 | gate opens
+Tick 1 | Scout at A4 | moves to B4 | switch freezes cart at E4
+Tick 1 | Runner at A3 | moves to B3
+Tick 1 | Cart at E4 | frozen
+Tick 1 | STATE E=B2 S=B4 R=B3 Cart=E4(frozen) gate=open core=not carried result=running
+Tick 2 | Engineer at B2 | moves to A2 | gate closes
+Tick 2 | Scout at B4 | no orders | stays
+Tick 2 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 2 | Cart at E4 | frozen
+Tick 2 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 3 | Engineer at A2 | no orders | stays
+Tick 3 | Scout at B4 | no orders | stays
+Tick 3 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 3 | Cart at E4 | frozen
+Tick 3 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 4 | Engineer at A2 | no orders | stays
+Tick 4 | Scout at B4 | no orders | stays
+Tick 4 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 4 | Cart at E4 | frozen
+Tick 4 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 5 | Engineer at A2 | no orders | stays
+Tick 5 | Scout at B4 | no orders | stays
+Tick 5 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 5 | Cart at E4 | frozen
+Tick 5 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 6 | Engineer at A2 | no orders | stays
+Tick 6 | Scout at B4 | no orders | stays
+Tick 6 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 6 | Cart at E4 | frozen
+Tick 6 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 7 | Engineer at A2 | no orders | stays
+Tick 7 | Scout at B4 | no orders | stays
+Tick 7 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 7 | Cart at E4 | frozen
+Tick 7 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 8 | Engineer at A2 | no orders | stays
+Tick 8 | Scout at B4 | no orders | stays
+Tick 8 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 8 | Cart at E4 | frozen
+Tick 8 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 9 | Engineer at A2 | no orders | stays
+Tick 9 | Scout at B4 | no orders | stays
+Tick 9 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 9 | Cart at E4 | frozen
+Tick 9 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 10 | Engineer at A2 | no orders | stays
+Tick 10 | Scout at B4 | no orders | stays
+Tick 10 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 10 | Cart at E4 | frozen
+Tick 10 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 11 | Engineer at A2 | no orders | stays
+Tick 11 | Scout at B4 | no orders | stays
+Tick 11 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 11 | Cart at E4 | frozen
+Tick 11 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=running
+Tick 12 | Engineer at A2 | no orders | stays
+Tick 12 | Scout at B4 | no orders | stays
+Tick 12 | Runner at B3 | C3 blocked by closed gate | Move retained
+Tick 12 | Cart at E4 | frozen
+Tick 12 | deadline reached without delivery - MISSION FAILED
+Tick 12 | STATE E=A2 S=B4 R=B3 Cart=E4(frozen) gate=closed core=not carried result=FAILED
+Outcome: FAILED at tick 12
+
+Searching for the fewest Engineer waits that restore success:
+  0 wait(s): failed at tick 12
+  1 wait(s): delivered on tick 4
+
+--- Repaired plan (1 Engineer wait) ---
+  Engineer: B2 -> Wait -> A2
+  Scout: B4
+  Runner: B3 -> C3 -> D3 -> E3
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at A2 | moves to B2 | gate opens
+Tick 1 | Scout at A4 | moves to B4 | switch freezes cart at E4
+Tick 1 | Runner at A3 | moves to B3
+Tick 1 | Cart at E4 | frozen
+Tick 1 | STATE E=B2 S=B4 R=B3 Cart=E4(frozen) gate=open core=not carried result=running
+Tick 2 | Engineer at B2 | Wait | stays
+Tick 2 | Scout at B4 | no orders | stays
+Tick 2 | Runner at B3 | moves to C3
+Tick 2 | Cart at E4 | frozen
+Tick 2 | STATE E=B2 S=B4 R=C3 Cart=E4(frozen) gate=open core=not carried result=running
+Tick 3 | Engineer at B2 | moves to A2 | gate closes
+Tick 3 | Scout at B4 | no orders | stays
+Tick 3 | Runner at C3 | moves to D3 | collects core
+Tick 3 | Cart at E4 | frozen
+Tick 3 | STATE E=A2 S=B4 R=D3 Cart=E4(frozen) gate=closed core=carried result=running
+Tick 4 | Engineer at A2 | no orders | stays
+Tick 4 | Scout at B4 | no orders | stays
+Tick 4 | Runner at D3 | moves to E3 | delivers core - MISSION COMPLETE
+Tick 4 | STATE E=A2 S=B4 R=E3 Cart=E4(frozen) gate=closed core=carried result=DELIVERED
+Outcome: DELIVERED on tick 4
+
+================ TASK 4 - Additional checks ================
+
+--- Check 1: Scout plan cleared (expect E3 blocked on tick 4, win on tick 5) ---
+  Engineer: B2 -> Wait -> Wait -> A2
+  Scout: (empty)
+  Runner: B3 -> C3 -> D3 -> E3
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at A2 | moves to B2 | gate opens
+Tick 1 | Scout at A4 | no orders | stays
+Tick 1 | Runner at A3 | moves to B3
+Tick 1 | Cart at E4 | moves to E3
+Tick 1 | STATE E=B2 S=A4 R=B3 Cart=E3(moving) gate=open core=not carried result=running
+Tick 2 | Engineer at B2 | Wait | stays
+Tick 2 | Scout at A4 | no orders | stays
+Tick 2 | Runner at B3 | moves to C3
+Tick 2 | Cart at E3 | moves to E4
+Tick 2 | STATE E=B2 S=A4 R=C3 Cart=E4(moving) gate=open core=not carried result=running
+Tick 3 | Engineer at B2 | Wait | stays
+Tick 3 | Scout at A4 | no orders | stays
+Tick 3 | Runner at C3 | moves to D3 | collects core
+Tick 3 | Cart at E4 | moves to E3
+Tick 3 | STATE E=B2 S=A4 R=D3 Cart=E3(moving) gate=open core=carried result=running
+Tick 4 | Engineer at B2 | moves to A2 | gate closes
+Tick 4 | Scout at A4 | no orders | stays
+Tick 4 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 4 | Cart at E3 | moves to E4
+Tick 4 | STATE E=A2 S=A4 R=D3 Cart=E4(moving) gate=closed core=carried result=running
+Tick 5 | Engineer at A2 | no orders | stays
+Tick 5 | Scout at A4 | no orders | stays
+Tick 5 | Runner at D3 | moves to E3 | delivers core - MISSION COMPLETE
+Tick 5 | STATE E=A2 S=A4 R=E3 Cart=E4(moving) gate=closed core=carried result=DELIVERED
+Outcome: DELIVERED on tick 5
+
+--- Check 2: Scout delayed one tick (expect cart frozen on E3, failure) ---
+  Engineer: B2 -> Wait -> Wait -> A2
+  Scout: Wait -> B4
+  Runner: B3 -> C3 -> D3 -> E3
+Tick 0 | STATE E=A2 S=A4 R=A3 Cart=E4(moving) gate=closed core=not carried result=running
+Tick 1 | Engineer at A2 | moves to B2 | gate opens
+Tick 1 | Scout at A4 | Wait | stays
+Tick 1 | Runner at A3 | moves to B3
+Tick 1 | Cart at E4 | moves to E3
+Tick 1 | STATE E=B2 S=A4 R=B3 Cart=E3(moving) gate=open core=not carried result=running
+Tick 2 | Engineer at B2 | Wait | stays
+Tick 2 | Scout at A4 | moves to B4 | switch freezes cart at E3
+Tick 2 | Runner at B3 | moves to C3
+Tick 2 | Cart at E3 | frozen
+Tick 2 | STATE E=B2 S=B4 R=C3 Cart=E3(frozen) gate=open core=not carried result=running
+Tick 3 | Engineer at B2 | Wait | stays
+Tick 3 | Scout at B4 | no orders | stays
+Tick 3 | Runner at C3 | moves to D3 | collects core
+Tick 3 | Cart at E3 | frozen
+Tick 3 | STATE E=B2 S=B4 R=D3 Cart=E3(frozen) gate=open core=carried result=running
+Tick 4 | Engineer at B2 | moves to A2 | gate closes
+Tick 4 | Scout at B4 | no orders | stays
+Tick 4 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 4 | Cart at E3 | frozen
+Tick 4 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 5 | Engineer at A2 | no orders | stays
+Tick 5 | Scout at B4 | no orders | stays
+Tick 5 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 5 | Cart at E3 | frozen
+Tick 5 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 6 | Engineer at A2 | no orders | stays
+Tick 6 | Scout at B4 | no orders | stays
+Tick 6 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 6 | Cart at E3 | frozen
+Tick 6 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 7 | Engineer at A2 | no orders | stays
+Tick 7 | Scout at B4 | no orders | stays
+Tick 7 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 7 | Cart at E3 | frozen
+Tick 7 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 8 | Engineer at A2 | no orders | stays
+Tick 8 | Scout at B4 | no orders | stays
+Tick 8 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 8 | Cart at E3 | frozen
+Tick 8 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 9 | Engineer at A2 | no orders | stays
+Tick 9 | Scout at B4 | no orders | stays
+Tick 9 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 9 | Cart at E3 | frozen
+Tick 9 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 10 | Engineer at A2 | no orders | stays
+Tick 10 | Scout at B4 | no orders | stays
+Tick 10 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 10 | Cart at E3 | frozen
+Tick 10 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 11 | Engineer at A2 | no orders | stays
+Tick 11 | Scout at B4 | no orders | stays
+Tick 11 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 11 | Cart at E3 | frozen
+Tick 11 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=running
+Tick 12 | Engineer at A2 | no orders | stays
+Tick 12 | Scout at B4 | no orders | stays
+Tick 12 | Runner at D3 | E3 blocked by cart | Move retained
+Tick 12 | Cart at E3 | frozen
+Tick 12 | deadline reached without delivery - MISSION FAILED
+Tick 12 | STATE E=A2 S=B4 R=D3 Cart=E3(frozen) gate=closed core=carried result=FAILED
+Outcome: FAILED at tick 12
+
+--- Check 3: append waypoint C2 to the Runner ---
+Runner: C2 is a wall - rejected, plan unchanged
+Accepted: no, Runner commands before 4 after 4
+  Engineer: B2 -> Wait -> Wait -> A2
+  Scout: B4
+  Runner: B3 -> C3 -> D3 -> E3
+
+--- Check 4: Reset and repeat ---
+Run 1: 19 events, delivered tick 4
+Run 2: 19 events, delivered tick 4
+Identical event sequence: YES
