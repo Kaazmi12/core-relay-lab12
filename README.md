@@ -28,7 +28,7 @@ The starter opens a raylib window with a single line of text. Use that launch to
 
 Open the folder in VS Code (or double-click `open_in_vscode.bat`). The tasks in `.vscode/tasks.json` use the MinGW gcc from `C:\raylib\w64devkit\bin` and the raylib 5.5 source in `../raylib-5.5`.
 
-- **Ctrl+Shift+B** runs *Build, run all checks and save screenshots*: builds, runs every console check in the terminal, and saves a screenshot of the VS Code window after each one into `screenshots/`, then opens the game in its two demo states.
+- **Ctrl+Shift+B** builds the game, the warm-up and the console checks.
 - **Terminal > Run Task** has one task per lab task (Task 1 ... Task 6), *Run Core Relay game*, *Run raylib warm-up*, and the demos (`core_relay --demo blocked`, `core_relay --demo win`).
 - `core_relay_console --compact <task>` hides idle lines so a trace fits on one screen; `traces/` holds the full output.
 

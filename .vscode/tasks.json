@@ -2,25 +2,6 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Build, run all checks and save screenshots",
-      "type": "shell",
-      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\run_all_checks.ps1",
-      "options": {
-        "cwd": "${workspaceFolder}"
-      },
-      "group": {
-        "kind": "build",
-        "isDefault": true
-      },
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared",
-        "clear": true,
-        "focus": true
-      }
-    },
-    {
       "label": "Build Core Relay",
       "type": "shell",
       "command": "cmake -S . -B build -G \"MinGW Makefiles\" -DCMAKE_BUILD_TYPE=Release -DRELAY_RAYLIB_SOURCE_DIR=../raylib-5.5 && cmake --build build -j 4",
@@ -45,7 +26,10 @@
         "panel": "shared",
         "clear": true
       },
-      "group": "build"
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
     },
     {
       "label": "Task 1 - BFS route check",
@@ -291,30 +275,6 @@
       "label": "Demo - generated win",
       "type": "shell",
       "command": "build\\core_relay.exe --demo win",
-      "options": {
-        "cwd": "${workspaceFolder}",
-        "env": {
-          "PATH": "C:\\raylib\\w64devkit\\bin;${env:PATH}"
-        },
-        "shell": {
-          "executable": "cmd.exe",
-          "args": [
-            "/d",
-            "/c"
-          ]
-        }
-      },
-      "problemMatcher": [],
-      "presentation": {
-        "reveal": "always",
-        "panel": "shared",
-        "clear": true
-      }
-    },
-    {
-      "label": "Save screenshot of VS Code window",
-      "type": "shell",
-      "command": "powershell -NoProfile -ExecutionPolicy Bypass -File tools\\capture_window.ps1 -Process Code -Name vscode -Delay 1",
       "options": {
         "cwd": "${workspaceFolder}",
         "env": {
